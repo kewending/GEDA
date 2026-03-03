@@ -1,0 +1,15 @@
+# --- IDE / Editor Specific ---
+.vscode/
+
+# --- Python Specific ---
+__pycache__/
+
+# --- project folder ---
+datasets/
+aug_datasets/
+models/
+results/
+temp/
+
+# --- file ---
+.gitattributes
