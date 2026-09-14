@@ -94,7 +94,7 @@ GEDA/
 ├── 📊 Experiment Scripts
 │   ├── CV.py                         # 5-fold cross-validation (ADReSS)
 │   ├── full_classifier.py            # Full dataset classifier
-│   ├── optuna.py                     # Hyperparameter tuning for Threshold
+│   ├── optuna_tuning.py              # Hyperparameter tuning for Threshold
 │   └── saliency_compare.py           # Saliency visualization helper code
 │
 ├── 🗂️ Data Preparation
@@ -236,7 +236,7 @@ python classifier.py
 Optimize GEDA parameters using Optuna:
 
 ```bash
-python optuna.py
+python optuna_tuning.py
 ```
 
 Or for cross-validation:

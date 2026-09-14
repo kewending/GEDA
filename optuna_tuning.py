@@ -17,12 +17,12 @@ RESULT_DIR = f"results"
 METHOD = "geda"
 TEMP_DIR = "temp/"
 RANGE = 15
-DATASETS = ["sst2" , "rt", "imdb", "sst5", "subj", "trec"]
+DATASETS = ["sst5", "trec"]
 DATASET = "adress"
 LOW = 25
 
 # Generate augmented sentences
-def gen_geda(input_file, output_file, model_path, alpha_r, alpha_i, alpha_s, alpha_d, num_aug, r_high, r_low, i_high, i_low, s_high, s_low, d_high, d_low):
+def gen_geda(input_file, output_file, model_path, alpha_r, alpha_i, alpha_s, alpha_d, num_aug, r_high, i_high, s_high, d_high):
 
     # Create output directory if it doesn't exist
     output_dir = os.path.dirname(output_file)
@@ -38,7 +38,7 @@ def gen_geda(input_file, output_file, model_path, alpha_r, alpha_i, alpha_s, alp
         raise ValueError("Input file must contain 'text' and 'label' columns")
     
     # Initialize augmenter
-    augmenter = Augmenter(model_name=model_path, alpha_r=alpha_r, alpha_i=alpha_i, alpha_s=alpha_s, alpha_d=alpha_d, num_aug=num_aug, r_high=r_high, r_low=r_low, i_high=i_high, i_low=i_low, s_high = s_high, s_low=s_low, d_high=d_high, d_low=d_low)
+    augmenter = Augmenter(model_name=model_path, alpha_r=alpha_r, alpha_i=alpha_i, alpha_s=alpha_s, alpha_d=alpha_d, num_aug=num_aug, r_high=r_high, i_high=i_high, s_high = s_high, d_high=d_high)
     tokenizer = AutoTokenizer.from_pretrained(model_path)
 
     hf_dataset = Dataset.from_pandas(df)
@@ -92,7 +92,7 @@ def objective(trial):
         output_file = f"{AUGMENT_DIR}/{DATASET}/{METHOD}/{LOW}/{seed}/{NUM_AUG}/train_{train_name}.tsv"
         model_path = f"{MODEL_DIR}/cbert/{DATASET}_{LOW}_{seed}"
 
-        gen_geda(input_file, output_file, model_path, alpha_r=0.15, alpha_i=0.15, alpha_s=0.15, alpha_d=0.15, num_aug=NUM_AUG, r_high=t_r_high, r_low=0, i_high=t_i_high, i_low=0, s_high = t_s_high, s_low=0, d_high=t_d_high, d_low=0)
+        gen_geda(input_file, output_file, model_path, alpha_r=0.15, alpha_i=0.15, alpha_s=0.15, alpha_d=0.15, num_aug=NUM_AUG, r_high=t_r_high, i_high=t_i_high, s_high = t_s_high, d_high=t_d_high)
     
     # 3. Train the model on aug data
     # Load the tokenizer
@@ -100,7 +100,7 @@ def objective(trial):
     max_length = 512
 
     test_file = f"{DATASET_DIR}/{DATASET}/test.tsv"
-    result_file = f"{RESULT_DIR}/{DATASET}/{METHOD}_{NUM_AUG}_{train_name}.tsv"
+    result_file = f"{RESULT_DIR}/{DATASET}/{METHOD}_attention_{NUM_AUG}_{train_name}.tsv"
     final_val_results = {"final": []}
     final_test_results = {"final": []}
     for seed in range(RANGE):
@@ -108,7 +108,7 @@ def objective(trial):
         val_file = f"{DATASET_DIR}/{DATASET}/{seed}/validation.tsv"
         tokenized_dataset, num_labels = get_dataset_from_file(train_file, val_file, test_file, tokenizer, max_length)
 
-        val_result, test_metrics = train_model(MODEL_NAME, tokenized_dataset, num_labels, tokenizer, temp = f"{TEMP_DIR}_{train_name}_{seed}", num_train_epochs=3)
+        val_result, test_metrics = train_model(MODEL_NAME, tokenized_dataset, num_labels, tokenizer, temp = f"{TEMP_DIR}_{train_name}_{seed}", num_train_epochs=1)
         final_val_results["final"].append(val_result)
         final_test_results["final"].append(test_metrics)
         indiviual = {"val": val_result, "test": test_metrics}
@@ -127,7 +127,7 @@ def main():
     study = optuna.create_study(direction='maximize')
     study.optimize(objective, n_trials=100)
 
-    study_summary = f"{RESULT_DIR}/{DATASET}/{METHOD}_{NUM_AUG}_risd_summary.txt"
+    study_summary = f"{RESULT_DIR}/{DATASET}/{METHOD}_attention_{NUM_AUG}_risd_summary.txt"
 
     with open(study_summary, "w") as f:
         f.write(f"Best Trial: {study.best_trial.number}\n")

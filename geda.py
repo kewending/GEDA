@@ -45,7 +45,8 @@ class Augmenter:
         # 1. Setup & Saliency
         words, word_spans = self._map_subtokens_to_words(input_ids)
         original_text = self.tokenizer.decode(input_ids, skip_special_tokens=True)
-        saliency = self._compute_word_saliency_ig(word_spans, input_ids, attention_mask, token_type_ids)
+        #saliency = self._compute_word_saliency_ig(word_spans, input_ids, attention_mask, token_type_ids)
+        saliency = self._compute_attention_word_saliency(input_ids, attention_mask ,word_spans)
 
         # 2. Collect sorted lists from each operation
         # Each list is already internally sorted
@@ -94,7 +95,7 @@ class Augmenter:
             attention_score = torch.stack(outputs["attentions"])
             return attention_score
     
-    def _compute_word_saliency(self, attentions: torch.Tensor,word_spans: list,strategy: str = "mean_layer_0"):
+    def _compute_attention_word_saliency(self, input_ids, attention_mask ,word_spans: list,strategy: str = "mean_layer_0"):
         """
         Compute word-level saliency from attention maps.
 
@@ -106,6 +107,8 @@ class Augmenter:
         Returns:
             saliency: list[float], word-level importance scores
         """
+
+        attentions = self._get_raw_attention_output(input_ids, attention_mask)
 
         L, B, H, T, _ = attentions.shape
         assert B == 1, "Expected batch size = 1"
@@ -126,8 +129,7 @@ class Augmenter:
         
         elif strategy == "cls_weighted":
             token_scores = attn[-1, :, 0, :].mean(dim=0)
-
-
+            
         else:
             raise ValueError(f"Unknown strategy: {strategy}")
         

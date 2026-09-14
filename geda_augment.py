@@ -60,21 +60,22 @@ def gen_geda(input_file, output_file, model_path, alpha_r, alpha_i, alpha_s, alp
 
     print(f"Generated augmented sentences from {input_file} to {output_file} with num_aug={num_aug} total={len(aug_df)}")
 
-DATASET_DIR = f'datasets'
-AUGMENT_DIR = f'aug_datasets'
-MODEL_DIR = f'models'
-NUM_AUG = 32
-LOW_REGIME = 25
-MODEL_NAME = 'bert-base-uncased'
-RESULT_DIR = f"results"
-METHOD = "geda"
-TEMP_DIR = "temp/"
-RANGE = 15
-DATASET = "sst2"
+if __name__ == "__main__":
+    DATASET_DIR = f'datasets'
+    AUGMENT_DIR = f'aug_datasets'
+    MODEL_DIR = f'models'
+    NUM_AUG = 32
+    LOW_REGIME = 25
+    MODEL_NAME = 'bert-base-uncased'
+    RESULT_DIR = f"results"
+    METHOD = "geda"
+    TEMP_DIR = "temp/"
+    RANGE = 15
+    DATASET = "sst2"
 
-for seed in range(RANGE):
-    input_file = f"{DATASET_DIR}/{DATASET}/{LOW_REGIME}/{seed}/train.tsv" if LOW_REGIME else f"{DATASET_DIR}/{DATASET}/{seed}/train.tsv"
-    output_file = f"{AUGMENT_DIR}/{DATASET}/{METHOD}/{LOW_REGIME}/{seed}/{NUM_AUG}/train.tsv"
-    model_path = f"{MODEL_DIR}/cbert/{DATASET}_{LOW_REGIME}_{seed}"
+    for seed in range(RANGE):
+        input_file = f"{DATASET_DIR}/{DATASET}/{LOW_REGIME}/{seed}/train.tsv" if LOW_REGIME else f"{DATASET_DIR}/{DATASET}/{seed}/train.tsv"
+        output_file = f"{AUGMENT_DIR}/{DATASET}/{METHOD}/{LOW_REGIME}/{seed}/{NUM_AUG}/train.tsv"
+        model_path = f"{MODEL_DIR}/cbert/{DATASET}_{LOW_REGIME}_{seed}"
 
-    gen_geda(input_file, output_file, model_path, alpha_r=0.15, alpha_i=0.15, alpha_s=0.15, alpha_d=0.15, num_aug=NUM_AUG, r_high=40, i_high=40, s_high = 20, d_high=20)
+        gen_geda(input_file, output_file, model_path, alpha_r=0.15, alpha_i=0.15, alpha_s=0.15, alpha_d=0.15, num_aug=NUM_AUG, r_high=40, i_high=40, s_high = 20, d_high=20)
